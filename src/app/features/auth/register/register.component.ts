@@ -33,18 +33,26 @@ export class RegisterComponent {
     this.authService.register(this.formData).subscribe({
       next: (res) => {
         this.isLoading = false;
-        if (res.role === 'PATIENT') {
-          this.router.navigate(['/patient/dashboard']);
-        } else if (res.role === 'DOCTOR') {
+        const role = (res.role || '').toUpperCase();
+
+        // Redirect user to the appropriate dashboard based on their assigned RBAC role
+        if (role.includes('DOCTOR')) {
           this.router.navigate(['/doctor/dashboard']);
-        } else {
+        } else if (role.includes('ADMIN')) {
           this.router.navigate(['/admin/dashboard']);
+        } else {
+          this.router.navigate(['/patient/dashboard']);
         }
       },
       error: (err) => {
         this.isLoading = false;
-        this.errorMessage = err.error?.message || 'Registration failed. Please check your details.';
-      }
+        if (err.error?.details) {
+          // Aggregate field-level validation error messages from backend response
+          this.errorMessage = Object.values(err.error.details).join(' | ');
+        } else {
+          this.errorMessage = err.error?.message || 'Registration failed. Please check your details.';
+        }
+      },
     });
   }
 }

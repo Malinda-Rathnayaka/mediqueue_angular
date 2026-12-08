@@ -1,0 +1,81 @@
+<app-navbar></app-navbar>
+
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+  <div *ngIf="statusMessage" class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-medium">
+    {{ statusMessage }}
+  </div>
+  <div *ngIf="errorMessage" class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Doctor Header Card -->
+  <div *ngIf="doctorProfile" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-bold text-slate-800">Dr. {{ doctorProfile.fullName }}</h1>
+      <p class="text-sm text-blue-600 font-medium">{{ doctorProfile.specialization }}</p>
+    </div>
+    <div class="text-sm text-slate-600 bg-slate-50 px-4 py-2 rounded-xl border border-slate-200">
+      Default Max Patients: <span class="font-bold text-slate-800">{{ doctorProfile.maxPatientsPerSession }}</span>
+    </div>
+  </div>
+
+  <!-- Live Queue Management Console -->
+  <section *ngIf="doctorProfile" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+    <h2 class="text-lg font-bold text-slate-800 mb-4">Live OPD Queue Console</h2>
+
+    <div *ngIf="schedules.length === 0" class="text-sm text-slate-500">
+      No active sessions found. Create a session below to start accepting tokens.
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div *ngFor="let sch of schedules" class="p-5 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-sm font-bold text-slate-800">{{ sch.scheduleDate }}</span>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">
+              {{ sch.status }}
+            </span>
+          </div>
+
+          <p class="text-xs text-slate-600">Session Time: {{ sch.startTime }} - {{ sch.endTime }}</p>
+          <p class="text-xs text-slate-600 mt-1">Total Booked Tokens: {{ sch.currentBookedCount }} / {{ sch.maxPatients }}</p>
+
+          <div class="mt-4 p-4 rounded-xl bg-white border border-indigo-100 text-center">
+            <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Now Serving (Redis Live)</span>
+            <div class="text-3xl font-extrabold text-indigo-600 mt-1">#{{ sch.currentServingToken }}</div>
+          </div>
+        </div>
+
+        <button
+          (click)="callNextPatient(sch.id)"
+          [disabled]="sch.currentServingToken >= sch.currentBookedCount"
+          class="mt-4 w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow transition disabled:opacity-40"
+        >
+          Call Next Token (#{{ sch.currentServingToken + 1 }})
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Create New Schedule Form -->
+  <section *ngIf="doctorProfile" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+    <h2 class="text-lg font-bold text-slate-800 mb-4">Create Consultation Schedule</h2>
+    <form (ngSubmit)="createSession()" class="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">Date</label>
+        <input type="date" name="scheduleDate" [(ngModel)]="newSchedule.scheduleDate" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">Start Time</label>
+        <input type="text" name="startTime" [(ngModel)]="newSchedule.startTime" placeholder="09:00:00" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">End Time</label>
+        <input type="text" name="endTime" [(ngModel)]="newSchedule.endTime" placeholder="12:00:00" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300" />
+      </div>
+      <button type="submit" class="py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition">
+        Add Session
+      </button>
+    </form>
+  </section>
+</div>

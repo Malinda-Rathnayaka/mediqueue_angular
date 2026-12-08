@@ -28,15 +28,17 @@ export class LoginComponent {
     this.errorMessage = '';
 
     this.authService.login(this.credentials).subscribe({
-      next: (res) => {
+     next: (res) => {
         this.isLoading = false;
-        // Role එක අනුව අදාළ Dashboard එකට redirect කරනවා
-        if (res.role === 'PATIENT') {
-          this.router.navigate(['/patient/dashboard']);
-        } else if (res.role === 'DOCTOR') {
+        const role = (res.role || '').toUpperCase();
+
+        // Redirect user to the appropriate dashboard based on their assigned RBAC role
+        if (role.includes('DOCTOR')) {
           this.router.navigate(['/doctor/dashboard']);
-        } else {
+        } else if (role.includes('ADMIN')) {
           this.router.navigate(['/admin/dashboard']);
+        } else {
+          this.router.navigate(['/patient/dashboard']);
         }
       },
       error: (err) => {

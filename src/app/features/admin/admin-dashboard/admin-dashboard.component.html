@@ -1,0 +1,105 @@
+<app-navbar></app-navbar>
+
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+  <div *ngIf="statusMessage" class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-medium">
+    {{ statusMessage }}
+  </div>
+  <div *ngIf="errorMessage" class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Assign Doctor Profile Form -->
+  <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+    <h2 class="text-lg font-bold text-slate-800 mb-1">Assign Doctor Profile</h2>
+    <p class="text-xs text-slate-500 mb-5">Select a registered DOCTOR user account and assign hospital specialization details</p>
+
+    <form (ngSubmit)="onCreateDoctor()" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+      <div class="lg:col-span-2">
+        <label class="block text-xs font-medium text-slate-700 mb-1">Select Registered Doctor</label>
+        <select
+          name="userId"
+          [(ngModel)]="doctorForm.userId"
+          required
+          class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 outline-none"
+        >
+          <option *ngIf="doctorUsers.length === 0" [ngValue]="0" disabled>No DOCTOR accounts found</option>
+          <option *ngFor="let u of doctorUsers" [ngValue]="u.id">
+            #{{ u.id }} — {{ u.fullName }} ({{ u.email }})
+          </option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">Specialization</label>
+        <input
+          type="text"
+          name="specialization"
+          [(ngModel)]="doctorForm.specialization"
+          placeholder="Cardiology"
+          required
+          class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300"
+        />
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">SLMC Reg No</label>
+        <input
+          type="text"
+          name="slmcRegNo"
+          [(ngModel)]="doctorForm.slmcRegNo"
+          placeholder="SLMC-12345"
+          required
+          class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300"
+        />
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">Fee (LKR)</label>
+        <input
+          type="number"
+          name="consultationFee"
+          [(ngModel)]="doctorForm.consultationFee"
+          required
+          class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300"
+        />
+      </div>
+
+      <div class="sm:col-span-2 lg:col-span-5 flex justify-end mt-2">
+        <button
+          type="submit"
+          [disabled]="doctorForm.userId === 0"
+          class="py-2.5 px-6 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow transition disabled:opacity-50"
+        >
+          Create Doctor Profile
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Active Doctors Directory -->
+  <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+    <h2 class="text-lg font-bold text-slate-800 mb-4">Hospital Doctors Directory ({{ doctors.length }})</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="border-b border-slate-200 text-slate-500 text-xs uppercase">
+            <th class="py-3 px-4">ID</th>
+            <th class="py-3 px-4">Name</th>
+            <th class="py-3 px-4">Specialization</th>
+            <th class="py-3 px-4">Fee (LKR)</th>
+            <th class="py-3 px-4">Max Patients</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <tr *ngFor="let doc of doctors" class="hover:bg-slate-50">
+            <td class="py-3 px-4 font-medium">#{{ doc.id }}</td>
+            <td class="py-3 px-4 font-semibold text-slate-800">{{ doc.fullName }}</td>
+            <td class="py-3 px-4 text-blue-600">{{ doc.specialization }}</td>
+            <td class="py-3 px-4">{{ doc.consultationFee }}</td>
+            <td class="py-3 px-4">{{ doc.maxPatientsPerSession }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

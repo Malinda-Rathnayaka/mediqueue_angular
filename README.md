@@ -1,59 +1,119 @@
-# MediqueueUi
+<div align="center">
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.27.
+# 🏥 MediQueue UI — Hospital OPD Queue & Appointment Portal
 
-## Development server
+**Real-Time Outpatient Department (OPD) Queue Management & Appointment Booking Interface**
 
-To start a local development server, run:
+[![Angular](https://img.shields.io/badge/Angular-19-DD0031?style=for-the-badge&logo=angular&logoColor=white)](https://angular.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.x-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![RxJS](https://img.shields.io/badge/RxJS-Reactive_Polling-B7178C?style=for-the-badge&logo=reactivex&logoColor=white)](https://rxjs.dev/)
 
-```bash
-ng serve
+*Frontend client for the [MediQueue Spring Boot Backend](https://github.com/Malinda-Rathnayaka/mediqueue) featuring Role-Based Access Control (RBAC), JWT authentication, and live Redis queue synchronization.*
+
+</div>
+
+---
+
+## ✨ Core Capabilities
+
+| Role | Portal Route | Key Functionalities |
+| :--- | :--- | :--- |
+| **Patient** | `/patient/dashboard` | Search doctors by specialization, book sequential OPD tokens, cancel appointments, and monitor live `Now Serving` tokens via 5-second RxJS polling. |
+| **Doctor** | `/doctor/dashboard` | Schedule consultation sessions with patient capacity limits and advance the live OPD queue (`Call Next Token`) synced directly with Redis. |
+| **Admin** | `/admin/dashboard` | Select registered `DOCTOR` accounts via live dropdown (`GET /api/v1/users/doctors`) to assign specializations, SLMC registration numbers, and consultation fees. |
+
+---
+
+## 🏗️ System Architecture
+
+```text
+┌───────────────────────────────────────────────────────────┐
+│               Angular 19 Frontend (Port 4200)             │
+│   Standalone Components • Tailwind CSS • JWT Interceptor  │
+└─────────────────────────────┬─────────────────────────────┘
+                              │ HTTP REST + Bearer JWT
+                              │ (5s RxJS Live Queue Sync)
+                              ▼
+┌───────────────────────────────────────────────────────────┐
+│              Spring Boot 3 Backend (Port 8080)            │
+│       Spring Security • RBAC • RESTful API Controllers    │
+└──────────────┬─────────────────────────────┬──────────────┘
+               │                             │
+               ▼                             ▼
+┌────────────────────────────┐ ┌────────────────────────────┐
+│     MySQL 8 (Port 3307)    │ │    Redis Cache (6379)      │
+│  Persistent Users, Doctors │ │  Real-Time Serving Queue   │
+│  & Appointment Records     │ │  Token State               │
+└────────────────────────────┘ └────────────────────────────┘
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+---
 
-## Code scaffolding
+## 🛡️ Security & State Highlights
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+- **Functional JWT Interceptor (`jwt.interceptor.ts`):** Automatically injects `Authorization: Bearer <token>` headers on outgoing requests and redirects expired `401` sessions to `/login`.
+- **Role-Based Route Guards (`auth.guard.ts`):** Protects `/patient`, `/doctor`, and `/admin` routes against unauthorized cross-role access.
+- **Public Registration Restriction:** Enforces `PATIENT` and `DOCTOR` role selection during self-registration while reserving `ADMIN` accounts for backend `DataSeeder` provisioning.
+- **Live Redis Queue Polling:** Patient dashboards silently poll `currentServingToken` every 5 seconds with automatic subscription cleanup on component destruction (`ngOnDestroy`).
 
-```bash
-ng generate component component-name
+---
+
+## 📁 Project Structure
+
+```text
+src/app/
+├── core/
+│   ├── guards/          # Role-based CanActivateFn route protection
+│   ├── interceptors/    # Functional JWT & 401 session interceptor
+│   ├── models/          # TypeScript DTO interfaces (Doctor, Schedule, Appointment)
+│   └── services/        # Auth, Doctor, and Appointment HTTP services
+├── features/
+│   ├── auth/            # Login & Role-Restricted Registration views
+│   ├── patient/         # Patient OPD Dashboard & Live Queue Tracker
+│   ├── doctor/          # Doctor Session Scheduler & Live Queue Console
+│   └── admin/           # Admin Doctor Profile Assignment & Directory
+└── shared/
+    └── navbar/          # Dynamic role-aware navigation header
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+---
 
-```bash
-ng generate --help
-```
+## 🚀 Local Setup & Installation
 
-## Building
+### Prerequisites
+- **Node.js** `v20+` (or `v22+`) & **npm**
+- **Angular CLI** (`npm install -g @angular/cli`)
+- Running **MediQueue Spring Boot Backend** at `http://localhost:8080` (with Docker MySQL on `3307` and Redis on `6379`)
 
-To build the project run:
+### Quick Start
 
-```bash
-ng build
-```
+1. **Clone the repository**
+   ```bash
+   git clone [https://github.com/Malinda-Rathnayaka/mediqueue-ui.git](https://github.com/Malinda-Rathnayaka/mediqueue-ui.git)
+   cd mediqueue-ui
+   ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
 
-## Running unit tests
+3. **Run the development server**
+   ```bash
+   npm start
+   ```
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+4. **Open in browser**
+   Navigate to `http://localhost:4200`
 
-```bash
-ng test
-```
+---
 
-## Running end-to-end tests
+## 🔗 Related Repository
+- **Backend Service:** [Malinda-Rathnayaka/mediqueue](https://github.com/Malinda-Rathnayaka/mediqueue)
 
-For end-to-end (e2e) testing, run:
+---
 
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+<div align="center">
+  Developed by <strong>Malinda Rathnayaka</strong> • <a href="https://github.com/Malinda-Rathnayaka">@Malinda-Rathnayaka</a>
+</div>

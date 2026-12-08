@@ -1,6 +1,7 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Subscription, interval } from 'rxjs';
 import { NavbarComponent } from '../../../shared/navbar/navbar.component';
 import { DoctorService } from '../../../core/services/doctor.service';
 import { AppointmentService } from '../../../core/services/appointment.service';
@@ -12,9 +13,10 @@ import { AppointmentResponse, Doctor, DoctorSchedule } from '../../../core/model
   imports: [CommonModule, FormsModule, NavbarComponent],
   templateUrl: './dashboard.component.html'
 })
-export class DashboardComponent implements OnInit {
+export class DashboardComponent implements OnInit, OnDestroy {
   private doctorService = inject(DoctorService);
   private appointmentService = inject(AppointmentService);
+  private pollingSub?: Subscription;
 
   doctors: Doctor[] = [];
   selectedDoctor: Doctor | null = null;
@@ -32,6 +34,17 @@ export class DashboardComponent implements OnInit {
   ngOnInit(): void {
     this.loadDoctors();
     this.loadMyAppointments();
+
+    // Poll Redis-backed live queue status every 5 seconds when a doctor's schedules are open
+    this.pollingSub = interval(5000).subscribe(() => {
+      if (this.selectedDoctor) {
+        this.refreshSchedulesSilently(this.selectedDoctor.id);
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.pollingSub?.unsubscribe();
   }
 
   loadDoctors(): void {
@@ -54,6 +67,12 @@ export class DashboardComponent implements OnInit {
     this.doctorService.getDoctorSchedules(doctor.id).subscribe({
       next: (data) => (this.schedules = data),
       error: () => (this.errorMessage = 'Could not fetch schedules for this doctor.')
+    });
+  }
+
+  private refreshSchedulesSilently(doctorId: number): void {
+    this.doctorService.getDoctorSchedules(doctorId).subscribe({
+      next: (data) => (this.schedules = data)
     });
   }
 

@@ -91,7 +91,13 @@
 
     <!-- Schedules for Selected Doctor -->
     <div *ngIf="selectedDoctor" class="mt-6 pt-6 border-t border-slate-200">
-      <h3 class="font-bold text-slate-800 mb-3">Available Sessions for {{ selectedDoctor.fullName }}</h3>
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-bold text-slate-800">Available Sessions for {{ selectedDoctor.fullName }}</h3>
+        <span class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          Live Redis Sync (5s)
+        </span>
+      </div>
 
       <div *ngIf="schedules.length === 0" class="text-sm text-slate-500">
         No upcoming schedules found for this doctor.
