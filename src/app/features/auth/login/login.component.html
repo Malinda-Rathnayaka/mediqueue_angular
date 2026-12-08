@@ -1,0 +1,54 @@
+<div class="min-h-screen flex items-center justify-center bg-slate-50 px-4">
+  <div class="max-w-md w-full bg-white rounded-2xl shadow-lg border border-slate-100 p-8">
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-blue-600 text-white font-bold text-xl mb-3">
+        M+
+      </div>
+      <h2 class="text-2xl font-bold text-slate-800">Welcome back to MediQueue</h2>
+      <p class="text-sm text-slate-500 mt-1">Sign in to manage hospital OPD tokens & queues</p>
+    </div>
+
+    <div *ngIf="errorMessage" class="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-600 text-sm">
+      {{ errorMessage }}
+    </div>
+
+    <form (ngSubmit)="onSubmit()" class="space-y-5">
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
+        <input
+          type="email"
+          name="email"
+          [(ngModel)]="credentials.email"
+          required
+          placeholder="nimal@gmail.com"
+          class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+        />
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+        <input
+          type="password"
+          name="password"
+          [(ngModel)]="credentials.password"
+          required
+          placeholder="••••••••"
+          class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+        />
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="isLoading"
+        class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow transition disabled:opacity-50"
+      >
+        {{ isLoading ? 'Signing in...' : 'Sign In' }}
+      </button>
+    </form>
+
+    <p class="mt-6 text-center text-sm text-slate-600">
+      Don't have an account?
+      <a routerLink="/register" class="text-blue-600 font-semibold hover:underline">Register here</a>
+    </p>
+  </div>
+</div>
