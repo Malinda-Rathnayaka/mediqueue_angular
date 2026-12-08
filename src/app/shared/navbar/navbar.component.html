@@ -1,0 +1,19 @@
+<nav class="bg-white border-b border-slate-200 px-6 py-3.5 flex items-center justify-between sticky top-0 z-10">
+  <div class="flex items-center gap-3">
+    <div class="w-9 h-9 rounded-lg bg-blue-600 text-white font-bold flex items-center justify-center">M+</div>
+    <span class="font-bold text-lg text-slate-800">MediQueue</span>
+    <span *ngIf="user" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+      {{ user.role }}
+    </span>
+  </div>
+
+  <div *ngIf="user" class="flex items-center gap-4">
+    <span class="text-sm text-slate-600 hidden sm:inline">{{ user.fullName || user.email }}</span>
+    <button
+      (click)="logout()"
+      class="text-sm font-medium text-red-600 hover:bg-red-50 px-3 py-1.5 rounded-lg border border-red-200 transition"
+    >
+      Logout
+    </button>
+  </div>
+</nav>
