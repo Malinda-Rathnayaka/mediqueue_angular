@@ -1,152 +1,279 @@
-<app-navbar></app-navbar>
+<div class="min-h-screen bg-[#f8fafc] text-slate-900 pb-16">
+  <app-navbar></app-navbar>
 
-<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
-  <!-- Alerts -->
-  <div *ngIf="statusMessage" class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-medium">
-    {{ statusMessage }}
-  </div>
-  <div *ngIf="errorMessage" class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
-    {{ errorMessage }}
-  </div>
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
 
-  <!-- My Appointments Section -->
-  <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-    <h2 class="text-lg font-bold text-slate-800 mb-4">My OPD Tokens & Appointments</h2>
-
-    <div *ngIf="myAppointments.length === 0" class="text-sm text-slate-500">
-      You have no booked appointments yet. Select a doctor below to book a queue token.
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-      <div *ngFor="let appt of myAppointments" class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-blue-600 text-white">
-              TOKEN #{{ appt.tokenNumber }}
-            </span>
-            <span
-              class="text-xs font-semibold px-2 py-0.5 rounded-full"
-              [ngClass]="{
-                'bg-amber-100 text-amber-800': appt.status === 'BOOKED',
-                'bg-emerald-100 text-emerald-800': appt.status === 'COMPLETED',
-                'bg-red-100 text-red-700': appt.status === 'CANCELLED'
-              }"
-            >
-              {{ appt.status }}
-            </span>
-          </div>
-          <h3 class="font-bold text-slate-800">{{ appt.doctorName }}</h3>
-          <p class="text-xs text-slate-500">{{ appt.specialization }}</p>
-          <p class="text-xs text-slate-600 mt-2">Date: {{ appt.scheduleDate }} | {{ appt.startTime }}</p>
-        </div>
-
-        <button
-          *ngIf="appt.status === 'BOOKED'"
-          (click)="cancelBooking(appt.id)"
-          class="mt-4 w-full py-1.5 text-xs font-semibold text-red-600 border border-red-200 rounded-lg hover:bg-red-50 transition"
-        >
-          Cancel Token
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- Find Doctors & Book Token Section -->
-  <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <!-- Top Header & Live Status Strip -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
       <div>
-        <h2 class="text-lg font-bold text-slate-800">Find a Specialist & Book Token</h2>
-        <p class="text-xs text-slate-500">Select a doctor to view available sessions and live serving tokens</p>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-teal-700 text-xs font-semibold mb-2">
+          <span class="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>
+          OPD Outpatient Portal • Live Queue Sync
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+          Book Consultation & Track Queue
+        </h1>
+        <p class="text-sm text-slate-500 mt-1">
+          Select a specialist, reserve your sequential OPD token, and monitor live consultation progress.
+        </p>
       </div>
 
-      <div class="flex gap-2">
-        <input
-          type="text"
-          [(ngModel)]="searchQuery"
-          (keyup.enter)="loadDoctors()"
-          placeholder="Search specialization (e.g. Cardiology)"
-          class="px-3.5 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none w-64"
-        />
-        <button
-          (click)="loadDoctors()"
-          class="px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 transition"
-        >
-          Search
-        </button>
-      </div>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <div
-        *ngFor="let doc of doctors"
-        (click)="selectDoctor(doc)"
-        class="p-4 rounded-xl border cursor-pointer transition"
-        [ngClass]="selectedDoctor?.id === doc.id ? 'border-blue-600 bg-blue-50/40' : 'border-slate-200 hover:border-blue-300'"
-      >
-        <h3 class="font-bold text-slate-800">{{ doc.fullName }}</h3>
-        <p class="text-xs font-medium text-blue-600 mt-0.5">{{ doc.specialization }}</p>
-        <p class="text-xs text-slate-500 mt-2">Fee: LKR {{ doc.consultationFee }}</p>
+      <!-- Quick Stats Pill -->
+      <div class="flex items-center gap-3 bg-white px-4 py-3 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center font-bold">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-slate-500">Total OPD Passes</p>
+          <p class="text-lg font-extrabold text-slate-900 font-mono-token">{{ myAppointments.length }}</p>
+        </div>
       </div>
     </div>
 
-    <!-- Schedules for Selected Doctor -->
-    <div *ngIf="selectedDoctor" class="mt-6 pt-6 border-t border-slate-200">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="font-bold text-slate-800">Available Sessions for {{ selectedDoctor.fullName }}</h3>
-        <span class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          Live Redis Sync (5s)
-        </span>
+    <!-- Toast Notifications -->
+    <div *ngIf="statusMessage" class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium shadow-sm">
+      <div class="flex items-center gap-2.5">
+        <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">✓</span>
+        <span>{{ statusMessage }}</span>
       </div>
+      <button (click)="statusMessage = ''" class="text-emerald-600 hover:text-emerald-900 text-xs font-semibold">Dismiss</button>
+    </div>
 
-      <div *ngIf="schedules.length === 0" class="text-sm text-slate-500">
-        No upcoming schedules found for this doctor.
+    <div *ngIf="errorMessage" class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-medium shadow-sm">
+      <div class="flex items-center gap-2.5">
+        <span class="w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs font-bold">!</span>
+        <span>{{ errorMessage }}</span>
       </div>
+      <button (click)="errorMessage = ''" class="text-rose-600 hover:text-rose-900 text-xs font-semibold">Dismiss</button>
+    </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div *ngFor="let sch of schedules" class="p-4 rounded-xl border border-slate-200 bg-slate-50">
-          <div class="flex items-center justify-between">
-            <span class="font-semibold text-sm text-slate-800">{{ sch.scheduleDate }}</span>
-            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700">
-              Now Serving: #{{ sch.currentServingToken }}
-            </span>
-          </div>
-          <p class="text-xs text-slate-600 mt-1">Time: {{ sch.startTime }} - {{ sch.endTime }}</p>
-          <p class="text-xs text-slate-500 mt-1">Booked: {{ sch.currentBookedCount }} / {{ sch.maxPatients }}</p>
+    <!-- Main Bento Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-          <div *ngIf="selectedScheduleId === sch.id" class="mt-3 space-y-2">
-            <input
-              type="text"
-              [(ngModel)]="symptomsInput"
-              placeholder="Briefly describe symptoms (optional)"
-              class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white"
-            />
-            <div class="flex gap-2">
+      <!-- Left 8 Columns: Specialist Search + Live Sessions -->
+      <div class="lg:col-span-8 space-y-6">
+
+        <!-- Search & Doctor Cards Container -->
+        <section class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-7">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Find a Specialist</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Filter by medical department or consultant name</p>
+            </div>
+
+            <!-- Modern Search Input -->
+            <div class="relative w-full sm:w-72">
+              <input
+                type="text"
+                [(ngModel)]="searchQuery"
+                (keyup.enter)="loadDoctors()"
+                placeholder="e.g. Cardiology, Dental..."
+                class="w-full pl-10 pr-20 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 transition"
+              />
+              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
               <button
-                (click)="confirmBooking(sch.id)"
-                [disabled]="isBooking"
-                class="flex-1 py-1.5 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-700"
-              >
-                {{ isBooking ? 'Booking...' : 'Confirm Token' }}
-              </button>
-              <button
-                (click)="selectedScheduleId = null"
-                class="px-3 py-1.5 text-xs text-slate-600 border border-slate-300 rounded-lg bg-white"
-              >
-                Cancel
+                (click)="loadDoctors()"
+                class="absolute right-1.5 top-1.5 px-3 py-1 bg-slate-900 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg transition">
+                Search
               </button>
             </div>
           </div>
 
-          <button
-            *ngIf="selectedScheduleId !== sch.id && sch.status === 'AVAILABLE'"
-            (click)="selectedScheduleId = sch.id"
-            class="mt-3 w-full py-2 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700 transition"
-          >
-            Book OPD Token
-          </button>
-        </div>
+          <!-- Empty State -->
+          <div *ngIf="doctors.length === 0" class="text-center py-12 px-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200">
+            <p class="text-sm font-semibold text-slate-700">No specialists found matching your query</p>
+            <p class="text-xs text-slate-500 mt-1">Try clearing the filter to view all available OPD consultants.</p>
+            <button (click)="searchQuery = ''; loadDoctors()" class="mt-3 text-xs font-semibold text-teal-600 hover:underline">
+              Reset Filter
+            </button>
+          </div>
+
+          <!-- Doctor Selection Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div
+              *ngFor="let doc of doctors"
+              (click)="selectDoctor(doc)"
+              [ngClass]="selectedDoctor?.id === doc.id
+                ? 'border-teal-500 bg-teal-50/40 ring-2 ring-teal-500/20'
+                : 'border-slate-200/90 bg-white hover:border-teal-300 hover:shadow-md'"
+              class="group cursor-pointer rounded-2xl border p-4 transition-all duration-200 flex flex-col justify-between">
+
+              <div class="flex items-start gap-3.5">
+                <div
+                  [ngClass]="selectedDoctor?.id === doc.id ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-700 group-hover:bg-teal-50 group-hover:text-teal-700'"
+                  class="w-12 h-12 rounded-2xl flex items-center justify-center font-extrabold text-base shrink-0 transition">
+                  {{ doc.fullName.charAt(0) }}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-bold text-slate-900 truncate">{{ doc.fullName }}</h3>
+                    <span *ngIf="selectedDoctor?.id === doc.id" class="w-2.5 h-2.5 rounded-full bg-teal-500 shrink-0"></span>
+                  </div>
+                  <span class="inline-block mt-1 px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700">
+                    {{ doc.specialization }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span class="text-slate-500">Capacity: <strong class="text-slate-700">{{ doc.maxPatientsPerSession }} / session</strong></span>
+                <span class="font-bold text-teal-700 font-mono-token">LKR {{ doc.consultationFee }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Sessions Drawer for Selected Doctor -->
+          <div *ngIf="selectedDoctor" class="mt-8 pt-7 border-t border-slate-200/80">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">
+                  Sessions for <span class="text-teal-700">{{ selectedDoctor.fullName }}</span>
+                </h3>
+                <p class="text-xs text-slate-500">Select an open session below to generate your OPD queue token</p>
+              </div>
+
+              <span class="inline-flex items-center gap-2 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200">
+                <span class="relative flex h-2 w-2">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                Live Redis Sync (5s)
+              </span>
+            </div>
+
+            <div *ngIf="schedules.length === 0" class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80 text-center text-sm text-slate-500">
+              No upcoming consultation sessions scheduled for this doctor yet.
+            </div>
+
+            <div class="space-y-4">
+              <div
+                *ngFor="let sch of schedules"
+                class="rounded-2xl border border-slate-200 bg-slate-50/60 p-5 transition hover:bg-white hover:shadow-sm">
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                      <span class="text-sm font-extrabold text-slate-900">{{ sch.scheduleDate }}</span>
+                      <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-teal-100/80 text-teal-800">
+                        {{ sch.startTime }} – {{ sch.endTime }}
+                      </span>
+                    </div>
+                    <p class="text-xs text-slate-500">
+                      Booked Tokens: <strong class="text-slate-700">{{ sch.currentBookedCount }}</strong> / {{ sch.maxPatients }} max capacity
+                    </p>
+                  </div>
+
+                  <div class="flex items-center gap-3">
+                    <div class="px-4 py-2 rounded-xl bg-slate-900 text-white text-center min-w-[110px]">
+                      <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Now Serving</p>
+                      <p class="text-lg font-extrabold text-teal-400 font-mono-token">
+                        #{{ sch.currentServingToken || 0 }}
+                      </p>
+                    </div>
+
+                    <button
+                      *ngIf="selectedScheduleId !== sch.id"
+                      (click)="selectedScheduleId = sch.id"
+                      [disabled]="sch.status !== 'AVAILABLE'"
+                      class="px-4 py-3 rounded-xl text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 disabled:bg-slate-300 disabled:cursor-not-allowed shadow-sm transition">
+                      {{ sch.status !== 'AVAILABLE' ? sch.status : 'Reserve Token' }}
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Inline Booking Confirmation Panel -->
+                <div *ngIf="selectedScheduleId === sch.id" class="mt-4 pt-4 border-t border-slate-200 flex flex-col sm:flex-row gap-3">
+                  <input
+                    type="text"
+                    [(ngModel)]="symptomsInput"
+                    placeholder="Briefly describe symptoms (optional)..."
+                    class="flex-1 px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500"
+                  />
+                  <div class="flex items-center gap-2">
+                    <button
+                      (click)="confirmBooking(sch.id)"
+                      [disabled]="isBooking"
+                      class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-teal-700 disabled:opacity-50 transition">
+                      {{ isBooking ? 'Booking...' : 'Confirm Token' }}
+                    </button>
+                    <button
+                      (click)="selectedScheduleId = null"
+                      class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/70 transition">
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
+
+      <!-- Right 4 Columns: My Digital OPD Passes -->
+      <div class="lg:col-span-4 space-y-6">
+        <section class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">My OPD Passes</h2>
+              <p class="text-xs text-slate-500">Your digital queue tickets</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold font-mono-token">
+              {{ myAppointments.length }}
+            </span>
+          </div>
+
+          <div *ngIf="myAppointments.length === 0" class="text-center py-10 px-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200">
+            <p class="text-sm font-semibold text-slate-700">No active tokens</p>
+            <p class="text-xs text-slate-500 mt-1">Select a specialist on the left to book your first OPD visit.</p>
+          </div>
+
+          <div class="space-y-4">
+            <div
+              *ngFor="let appt of myAppointments"
+              class="relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 text-white p-5 shadow-md">
+
+              <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-teal-500/20 blur-xl"></div>
+
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <span
+                    class="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border"
+                    [ngClass]="{
+                      'bg-amber-500/20 text-amber-300 border-amber-400/30': appt.status === 'BOOKED',
+                      'bg-emerald-500/20 text-emerald-300 border-emerald-400/30': appt.status === 'COMPLETED' || appt.status === 'IN_PROGRESS',
+                      'bg-rose-500/20 text-rose-300 border-rose-400/30': appt.status === 'CANCELLED'
+                    }">
+                    {{ appt.status }}
+                  </span>
+                  <h3 class="font-bold text-base mt-2 text-white">{{ appt.doctorName }}</h3>
+                  <p class="text-xs text-slate-400">{{ appt.specialization }}</p>
+                </div>
+
+                <div class="text-right bg-white/10 backdrop-blur-sm px-3.5 py-2 rounded-xl border border-white/10">
+                  <p class="text-[10px] uppercase tracking-wider text-slate-300">Token</p>
+                  <p class="text-2xl font-extrabold text-teal-400 font-mono-token">#{{ appt.tokenNumber }}</p>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-300">
+                <span>{{ appt.scheduleDate }} • {{ appt.startTime }}</span>
+                <button
+                  *ngIf="appt.status === 'BOOKED'"
+                  (click)="cancelBooking(appt.id)"
+                  class="text-rose-400 hover:text-rose-300 font-semibold transition">
+                  Cancel Token
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
     </div>
-  </section>
+  </main>
 </div>

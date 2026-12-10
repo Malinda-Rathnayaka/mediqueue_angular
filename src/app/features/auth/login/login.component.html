@@ -1,54 +1,153 @@
-<div class="min-h-screen flex items-center justify-center bg-slate-50 px-4">
-  <div class="max-w-md w-full bg-white rounded-2xl shadow-lg border border-slate-100 p-8">
-    <div class="text-center mb-8">
-      <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-blue-600 text-white font-bold text-xl mb-3">
+<div class="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-[#f8fafc] text-slate-900">
+
+  <!-- Left Clinical Brand Showcase Panel (Desktop) -->
+  <div class="hidden lg:flex lg:col-span-6 relative overflow-hidden bg-slate-900 text-white p-12 flex-col justify-between">
+    <!-- Ambient Teal & Emerald Glows -->
+    <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-teal-500/20 blur-3xl"></div>
+    <div class="absolute bottom-0 right-0 w-96 h-96 rounded-full bg-emerald-500/15 blur-3xl"></div>
+
+    <!-- Brand Mark -->
+    <div class="relative z-10 flex items-center gap-3">
+      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-400 to-emerald-600 flex items-center justify-center text-slate-950 font-extrabold text-xl shadow-lg shadow-teal-500/25">
         M+
       </div>
-      <h2 class="text-2xl font-bold text-slate-800">Welcome back to MediQueue</h2>
-      <p class="text-sm text-slate-500 mt-1">Sign in to manage hospital OPD tokens & queues</p>
+      <div>
+        <span class="text-xl font-extrabold tracking-tight">MediQueue</span>
+        <span class="block text-[11px] uppercase tracking-widest text-teal-400 font-semibold">Clinical OPD OS</span>
+      </div>
     </div>
 
-    <div *ngIf="errorMessage" class="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-600 text-sm">
-      {{ errorMessage }}
+    <!-- Center Editorial Copy & Live Queue Preview Card -->
+    <div class="relative z-10 max-w-md space-y-8">
+      <div class="space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-teal-300 text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+          Zero-Wait Outpatient Flow
+        </div>
+        <h1 class="text-4xl font-extrabold tracking-tight leading-tight">
+          Precision OPD queue orchestration for modern hospitals.
+        </h1>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          Book sequential consultation tokens, track live doctor progress in real time, and eliminate crowded outpatient waiting rooms.
+        </p>
+      </div>
+
+      <!-- Mini Live Preview Widget -->
+      <div class="rounded-2xl bg-white/5 backdrop-blur-md border border-white/10 p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Live OPD Console • Room 04</p>
+            <p class="text-sm font-bold text-white mt-0.5">Cardiology Outpatient Clinic</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold border border-emerald-400/20">
+            Active
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-2 border-t border-white/10">
+          <div class="bg-slate-950/60 rounded-xl p-3 border border-white/5">
+            <p class="text-[10px] uppercase tracking-wider text-slate-400">Now Serving</p>
+            <p class="text-2xl font-extrabold text-teal-400 font-mono-token mt-0.5">#14</p>
+          </div>
+          <div class="bg-slate-950/60 rounded-xl p-3 border border-white/5">
+            <p class="text-[10px] uppercase tracking-wider text-slate-400">Next Available</p>
+            <p class="text-2xl font-extrabold text-white font-mono-token mt-0.5">#18</p>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <form (ngSubmit)="onSubmit()" class="space-y-5">
-      <div>
-        <label class="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
-        <input
-          type="email"
-          name="email"
-          [(ngModel)]="credentials.email"
-          required
-          placeholder="nimal@gmail.com"
-          class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
-        />
-      </div>
-
-      <div>
-        <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
-        <input
-          type="password"
-          name="password"
-          [(ngModel)]="credentials.password"
-          required
-          placeholder="••••••••"
-          class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
-        />
-      </div>
-
-      <button
-        type="submit"
-        [disabled]="isLoading"
-        class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow transition disabled:opacity-50"
-      >
-        {{ isLoading ? 'Signing in...' : 'Sign In' }}
-      </button>
-    </form>
-
-    <p class="mt-6 text-center text-sm text-slate-600">
-      Don't have an account?
-      <a routerLink="/register" class="text-blue-600 font-semibold hover:underline">Register here</a>
-    </p>
+    <!-- Footer Note -->
+    <div class="relative z-10 flex items-center justify-between text-xs text-slate-400 border-t border-white/10 pt-6">
+      <span>Role-Based Access • JWT Secured</span>
+      <span>Patient • Doctor • Admin</span>
+    </div>
   </div>
+
+  <!-- Right Sign-In Form Panel -->
+  <div class="lg:col-span-6 flex items-center justify-center px-4 sm:px-8 py-12">
+    <div class="w-full max-w-md space-y-8">
+
+      <!-- Mobile Brand Header -->
+      <div class="lg:hidden flex items-center justify-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center font-extrabold text-lg">
+          M+
+        </div>
+        <span class="text-xl font-extrabold text-slate-900">MediQueue</span>
+      </div>
+
+      <!-- Form Card -->
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xl shadow-slate-200/40 p-8 sm:p-10">
+        <div class="mb-7">
+          <h2 class="text-2xl font-extrabold tracking-tight text-slate-900">Sign in to your portal</h2>
+          <p class="text-sm text-slate-500 mt-1.5">Enter your credentials to access your OPD workspace</p>
+        </div>
+
+        <!-- Error Alert -->
+        <div *ngIf="errorMessage" class="mb-6 flex items-center gap-2.5 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+          <span class="w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center shrink-0">!</span>
+          <span>{{ errorMessage }}</span>
+        </div>
+
+        <form (ngSubmit)="onSubmit()" class="space-y-5">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Email Address</label>
+            <div class="relative">
+              <input
+                type="email"
+                name="email"
+                [(ngModel)]="credentials.email"
+                required
+                placeholder="name@hospital.lk"
+                class="w-full pl-11 pr-4 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 transition"
+              />
+              <svg class="w-4 h-4 text-slate-400 absolute left-4 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"/>
+              </svg>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">Password</label>
+            </div>
+            <div class="relative">
+              <input
+                type="password"
+                name="password"
+                [(ngModel)]="credentials.password"
+                required
+                placeholder="••••••••"
+                class="w-full pl-11 pr-4 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 transition"
+              />
+              <svg class="w-4 h-4 text-slate-400 absolute left-4 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+              </svg>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            [disabled]="isLoading"
+            class="w-full py-3.5 px-4 bg-slate-900 hover:bg-teal-600 text-white text-sm font-bold rounded-xl shadow-md shadow-slate-900/10 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+            <span>{{ isLoading ? 'Authenticating...' : 'Sign In to MediQueue' }}</span>
+            <svg *ngIf="!isLoading" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+            </svg>
+          </button>
+        </form>
+
+        <div class="mt-7 pt-6 border-t border-slate-100 text-center">
+          <p class="text-sm text-slate-500">
+            New to MediQueue?
+            <a routerLink="/register" class="text-teal-600 font-bold hover:text-teal-700 hover:underline ml-1">
+              Create an account
+            </a>
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
 </div>

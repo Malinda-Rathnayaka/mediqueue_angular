@@ -1,81 +1,225 @@
-<app-navbar></app-navbar>
+<div class="min-h-screen bg-[#f8fafc] text-slate-900 pb-16">
+  <app-navbar></app-navbar>
 
-<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
-  <div *ngIf="statusMessage" class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-medium">
-    {{ statusMessage }}
-  </div>
-  <div *ngIf="errorMessage" class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
-    {{ errorMessage }}
-  </div>
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
 
-  <!-- Doctor Header Card -->
-  <div *ngIf="doctorProfile" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-    <div>
-      <h1 class="text-xl font-bold text-slate-800">Dr. {{ doctorProfile.fullName }}</h1>
-      <p class="text-sm text-blue-600 font-medium">{{ doctorProfile.specialization }}</p>
-    </div>
-    <div class="text-sm text-slate-600 bg-slate-50 px-4 py-2 rounded-xl border border-slate-200">
-      Default Max Patients: <span class="font-bold text-slate-800">{{ doctorProfile.maxPatientsPerSession }}</span>
-    </div>
-  </div>
-
-  <!-- Live Queue Management Console -->
-  <section *ngIf="doctorProfile" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-    <h2 class="text-lg font-bold text-slate-800 mb-4">Live OPD Queue Console</h2>
-
-    <div *ngIf="schedules.length === 0" class="text-sm text-slate-500">
-      No active sessions found. Create a session below to start accepting tokens.
+    <!-- Toast Notifications -->
+    <div *ngIf="statusMessage" class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium shadow-sm">
+      <div class="flex items-center gap-2.5">
+        <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">✓</span>
+        <span>{{ statusMessage }}</span>
+      </div>
+      <button (click)="statusMessage = ''" class="text-emerald-600 hover:text-emerald-900 text-xs font-semibold">Dismiss</button>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-      <div *ngFor="let sch of schedules" class="p-5 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between mb-3">
-            <span class="text-sm font-bold text-slate-800">{{ sch.scheduleDate }}</span>
-            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">
-              {{ sch.status }}
-            </span>
+    <div *ngIf="errorMessage" class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-medium shadow-sm">
+      <div class="flex items-center gap-2.5">
+        <span class="w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs font-bold">!</span>
+        <span>{{ errorMessage }}</span>
+      </div>
+      <button (click)="errorMessage = ''" class="text-rose-600 hover:text-rose-900 text-xs font-semibold">Dismiss</button>
+    </div>
+
+    <!-- Unassigned Profile Empty State -->
+    <div *ngIf="!doctorProfile" class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-12 text-center max-w-xl mx-auto">
+      <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto font-extrabold text-xl mb-4">
+        !
+      </div>
+      <h2 class="text-xl font-extrabold text-slate-900">Specialist Profile Pending Verification</h2>
+      <p class="text-sm text-slate-500 mt-2">
+        Your doctor account is active, but a hospital administrator has not yet linked your clinical specialization and SLMC profile.
+      </p>
+    </div>
+
+    <!-- Doctor Clinical Header Banner -->
+    <section *ngIf="doctorProfile" class="relative overflow-hidden rounded-3xl bg-slate-900 text-white p-6 sm:p-8 shadow-xl shadow-slate-900/10">
+      <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-teal-500/20 blur-3xl"></div>
+      <div class="absolute left-1/3 -bottom-16 w-48 h-48 rounded-full bg-emerald-500/15 blur-2xl"></div>
+
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-teal-400 to-emerald-600 text-slate-950 flex items-center justify-center font-extrabold text-2xl shrink-0 shadow-lg shadow-teal-500/20">
+            {{ doctorProfile.fullName.charAt(0) }}
           </div>
-
-          <p class="text-xs text-slate-600">Session Time: {{ sch.startTime }} - {{ sch.endTime }}</p>
-          <p class="text-xs text-slate-600 mt-1">Total Booked Tokens: {{ sch.currentBookedCount }} / {{ sch.maxPatients }}</p>
-
-          <div class="mt-4 p-4 rounded-xl bg-white border border-indigo-100 text-center">
-            <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Now Serving (Redis Live)</span>
-            <div class="text-3xl font-extrabold text-indigo-600 mt-1">#{{ sch.currentServingToken }}</div>
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-300 text-[11px] font-bold uppercase tracking-wider mb-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse"></span>
+              Consultant Console
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+              Dr. {{ doctorProfile.fullName }}
+            </h1>
+            <p class="text-sm text-slate-300 mt-0.5">{{ doctorProfile.specialization }} • OPD Outpatient Clinic</p>
           </div>
         </div>
 
-        <button
-          (click)="callNextPatient(sch.id)"
-          [disabled]="sch.currentServingToken >= sch.currentBookedCount"
-          class="mt-4 w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow transition disabled:opacity-40"
-        >
-          Call Next Token (#{{ sch.currentServingToken + 1 }})
-        </button>
+        <!-- Session Metric Pills -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="bg-white/10 backdrop-blur-md border border-white/10 px-4 py-3 rounded-2xl">
+            <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Active Sessions</p>
+            <p class="text-xl font-extrabold text-white font-mono-token mt-0.5">{{ schedules.length }}</p>
+          </div>
+          <div class="bg-white/10 backdrop-blur-md border border-white/10 px-4 py-3 rounded-2xl">
+            <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Session Cap</p>
+            <p class="text-xl font-extrabold text-teal-400 font-mono-token mt-0.5">{{ doctorProfile.maxPatientsPerSession }} pts</p>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Create New Schedule Form -->
-  <section *ngIf="doctorProfile" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-    <h2 class="text-lg font-bold text-slate-800 mb-4">Create Consultation Schedule</h2>
-    <form (ngSubmit)="createSession()" class="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
-      <div>
-        <label class="block text-xs font-medium text-slate-700 mb-1">Date</label>
-        <input type="date" name="scheduleDate" [(ngModel)]="newSchedule.scheduleDate" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300" />
-      </div>
-      <div>
-        <label class="block text-xs font-medium text-slate-700 mb-1">Start Time</label>
-        <input type="text" name="startTime" [(ngModel)]="newSchedule.startTime" placeholder="09:00:00" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300" />
-      </div>
-      <div>
-        <label class="block text-xs font-medium text-slate-700 mb-1">End Time</label>
-        <input type="text" name="endTime" [(ngModel)]="newSchedule.endTime" placeholder="12:00:00" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300" />
-      </div>
-      <button type="submit" class="py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition">
-        Add Session
-      </button>
-    </form>
-  </section>
+    <!-- Main Bento Workspace -->
+    <div *ngIf="doctorProfile" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <!-- Left 8 Columns: Live OPD Queue Console -->
+      <section class="lg:col-span-8 bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-6 mb-6 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Live OPD Queue Console</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Advance patient tokens in real time across your scheduled clinic sessions</p>
+          </div>
+          <span class="inline-flex items-center gap-2 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            Redis Live Sync
+          </span>
+        </div>
+
+        <!-- Empty Sessions State -->
+        <div *ngIf="schedules.length === 0" class="text-center py-12 px-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200">
+          <p class="text-sm font-semibold text-slate-700">No consultation sessions published</p>
+          <p class="text-xs text-slate-500 mt-1">Use the schedule builder on the right to open an OPD clinic session.</p>
+        </div>
+
+        <!-- Live Session Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div
+            *ngFor="let sch of schedules"
+            class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 flex flex-col justify-between transition hover:bg-white hover:shadow-md">
+
+            <div>
+              <!-- Date & Status Header -->
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div>
+                  <span class="text-base font-extrabold text-slate-900">{{ sch.scheduleDate }}</span>
+                  <p class="text-xs text-slate-500 font-medium mt-0.5">{{ sch.startTime }} – {{ sch.endTime }}</p>
+                </div>
+                <span
+                  class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg border"
+                  [ngClass]="{
+                    'bg-teal-50 text-teal-700 border-teal-200': sch.status === 'AVAILABLE',
+                    'bg-amber-50 text-amber-700 border-amber-200': sch.status === 'FULL',
+                    'bg-slate-100 text-slate-600 border-slate-200': sch.status === 'COMPLETED' || sch.status === 'CANCELLED'
+                  }">
+                  {{ sch.status }}
+                </span>
+              </div>
+
+              <!-- Queue Progress Bar -->
+              <div class="mb-4">
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                  <span class="text-slate-500 font-medium">Queue Progress</span>
+                  <span class="font-bold text-slate-700 font-mono-token">
+                    {{ sch.currentServingToken }} / {{ sch.currentBookedCount }} served ({{ sch.maxPatients }} cap)
+                  </span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                  <div
+                    class="h-full bg-teal-500 rounded-full transition-all duration-300"
+                    [style.width.%]="sch.currentBookedCount > 0 ? (sch.currentServingToken / sch.currentBookedCount) * 100 : 0">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Now Serving Hero Display -->
+              <div class="p-5 rounded-2xl bg-slate-900 text-white text-center relative overflow-hidden">
+                <div class="absolute -right-4 -bottom-4 w-20 h-20 rounded-full bg-teal-500/20 blur-xl"></div>
+                <span class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Now Serving Token</span>
+                <div class="text-4xl font-extrabold text-teal-400 font-mono-token mt-1">
+                  #{{ sch.currentServingToken }}
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1">
+                  {{ sch.currentBookedCount - sch.currentServingToken > 0 ? (sch.currentBookedCount - sch.currentServingToken) + ' patients waiting' : 'Queue caught up' }}
+                </p>
+              </div>
+            </div>
+
+            <!-- Primary Call Next Action -->
+            <button
+              (click)="callNextPatient(sch.id)"
+              [disabled]="sch.currentServingToken >= sch.currentBookedCount"
+              class="mt-4 w-full py-3.5 px-4 bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold rounded-xl shadow-sm transition-all disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+              <span>
+                {{ sch.currentServingToken >= sch.currentBookedCount ? 'No Waiting Patients' : 'Call Next Token (#' + (sch.currentServingToken + 1) + ')' }}
+              </span>
+              <svg *ngIf="sch.currentServingToken < sch.currentBookedCount" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+              </svg>
+            </button>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- Right 4 Columns: Create Consultation Schedule Card -->
+      <section class="lg:col-span-4 bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-7">
+        <div class="mb-6">
+          <h2 class="text-lg font-bold text-slate-900">Open Clinic Session</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Publish a new OPD consultation window for patients to book</p>
+        </div>
+
+        <form (ngSubmit)="createSession()" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Session Date</label>
+            <input
+              type="date"
+              name="scheduleDate"
+              [(ngModel)]="newSchedule.scheduleDate"
+              required
+              class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 transition"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Start Time</label>
+              <input
+                type="text"
+                name="startTime"
+                [(ngModel)]="newSchedule.startTime"
+                placeholder="09:00:00"
+                required
+                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl font-mono-token focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 transition"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">End Time</label>
+              <input
+                type="text"
+                name="endTime"
+                [(ngModel)]="newSchedule.endTime"
+                placeholder="12:00:00"
+                required
+                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl font-mono-token focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 transition"
+              />
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-500 leading-relaxed">
+            Tokens will automatically start at <strong class="text-slate-700 font-mono-token">#1</strong> up to your configured cap of <strong class="text-slate-700 font-mono-token">{{ doctorProfile.maxPatientsPerSession }}</strong> patients.
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3.5 px-4 bg-slate-900 hover:bg-teal-600 text-white text-sm font-bold rounded-xl shadow-md shadow-slate-900/10 transition-all">
+            + Publish OPD Session
+          </button>
+        </form>
+      </section>
+
+    </div>
+
+  </main>
 </div>
